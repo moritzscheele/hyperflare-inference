@@ -325,18 +325,16 @@ pub fn prepare_output_state(
             .max()
             .unwrap_or(body_start)
     });
-    let mut reasoning = syntax.reasoning.as_ref().is_some_and(|r| {
-        resumed.is_some_and(|from| {
-            find_last(&r.open, from).is_some_and(|open| {
-                find_last(&r.close, from).is_none_or(|close| open.start > close.start)
-            })
-        })
-    });
-    let mut closed = !reasoning
-        && syntax
-            .reasoning
-            .as_ref()
-            .is_some_and(|r| resumed.is_some_and(|from| find_last(&r.close, from).is_some()));
+    let (mut reasoning, mut closed) = match (syntax.reasoning.as_ref(), resumed) {
+        (Some(r), Some(from)) => {
+            let close = find_last(&r.close, from);
+            let reasoning = find_last(&r.open, from).is_some_and(|open| {
+                close.as_ref().is_none_or(|close| open.start > close.start)
+            });
+            (reasoning, !reasoning && close.is_some())
+        }
+        _ => (false, false),
+    };
     if let Some(r) = syntax
         .reasoning
         .as_ref()

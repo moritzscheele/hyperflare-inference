@@ -2144,9 +2144,10 @@ mod native_prompt_tests {
 
     #[test]
     fn thinking_budget_cuts_reasoning_the_model_opens_itself() {
-        // Templates such as Mistral 5 end the prompt outside reasoning and let the model emit
-        // the open delimiter as its first token. The budget must still arm the cut, or the
-        // model reasons past the cap (NVIDIA/hyperflare-inference#1257).
+        // Some templates (Mistral 5 with `[THINK]`, here the `<think>` fixture) end the prompt
+        // outside reasoning and let the model emit the open delimiter as its first token. The
+        // budget must still arm the cut, or the model reasons past the cap
+        // (NVIDIA/hyperflare-inference#1257).
         let (frontend, compiler, config) = native(PromptEncoder::Jinja);
         let syntax = config.contract.frontend.reasoning.clone().unwrap();
         let decoded = decode(
